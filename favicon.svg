@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="bolt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b00"/>
+      <stop offset="100%" stop-color="#ffd700"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background tile -->
+  <rect width="32" height="32" rx="7" fill="#0d0d0d"/>
+  <rect width="32" height="32" rx="7" fill="none" stroke="#2a2a2a" stroke-width="1"/>
+
+  <!-- Lightning bolt -->
+  <path d="M18 2L8 18h7L11 30L23 14h-7z" fill="url(#bolt)" filter="url(#glow)"/>
+</svg>

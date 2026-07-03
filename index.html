@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SpeedCheck">
+  <title>Speed Check</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── ONBOARDING MODAL ───────────────────────── -->
+  <div id="onboardModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-icon">&#9889;</div>
+      <div class="modal-title">WELCOME</div>
+      <p class="modal-sub">Pick a display name for the community leaderboard.</p>
+      <input id="nameInput" class="text-input" type="text" placeholder="Your name..." maxlength="20" autocomplete="off">
+      <button id="nameSaveBtn" class="btn btn-start" style="margin-top:10px">LET'S GO &#9654;</button>
+    </div>
+  </div>
+
+  <!-- ── JOIN GROUP MODAL ───────────────────────── -->
+  <div id="joinModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">JOIN GROUP</div>
+      <p class="modal-sub">Enter the invite code shared by a friend.</p>
+      <input id="joinCodeInput" class="text-input code-input" type="text" placeholder="ABC123" maxlength="8" autocomplete="off">
+      <div class="modal-actions">
+        <button id="joinCancelBtn" class="btn btn-reset">CANCEL</button>
+        <button id="joinConfirmBtn" class="btn btn-start">JOIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CREATE GROUP MODAL ────────────────────── -->
+  <div id="createModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">CREATE GROUP</div>
+      <p class="modal-sub">Give your group a name. Share the generated code with friends.</p>
+      <input id="createNameInput" class="text-input" type="text" placeholder="e.g. Work Team" maxlength="24" autocomplete="off">
+      <div class="modal-actions">
+        <button id="createCancelBtn" class="btn btn-reset">CANCEL</button>
+        <button id="createConfirmBtn" class="btn btn-start">CREATE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SHARE CODE MODAL ──────────────────────── -->
+  <div id="shareModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">GROUP CREATED</div>
+      <p class="modal-sub">Share this code with friends so they can join.</p>
+      <div id="shareCodeDisplay" class="share-code">------</div>
+      <p class="modal-sub" id="shareGroupName" style="margin-top:6px;font-size:10px"></p>
+      <button id="shareCloseBtn" class="btn btn-start" style="margin-top:12px">DONE</button>
+    </div>
+  </div>
+
+  <!-- ── TRACK TAB ──────────────────────────────── -->
+  <div id="tabTrack" class="tab-view active">
+    <header class="header">
+      <div class="mode-toggle">
+        <button id="modeSpeed" class="mode-btn">&#9889; SPEED</button>
+        <button id="modeWalk"  class="mode-btn">&#128694; WALK</button>
+      </div>
+      <div class="unit-toggle">
+        <button id="btnKmh" class="unit-btn">km/h</button>
+        <span class="unit-sep">|</span>
+        <button id="btnMph" class="unit-btn">mph</button>
+      </div>
+    </header>
+
+    <main class="track-main">
+
+      <!-- Gauge (speed mode) -->
+      <div id="gaugeSection" class="gauge-container">
+        <svg class="gauge-svg" viewBox="0 0 300 210" aria-hidden="true">
+          <defs>
+            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff6b00"/>
+              <stop offset="100%" stop-color="#ffd700"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path class="gauge-track" d="M 28 178 A 125 125 0 0 1 272 178" fill="none" stroke-width="14" stroke-linecap="round"/>
+          <path id="gaugeArc" class="gauge-arc" d="M 28 178 A 125 125 0 0 1 272 178" fill="none" stroke-width="14" stroke-linecap="round" filter="url(#glow)"/>
+        </svg>
+        <div class="speed-display">
+          <div id="speedValue" class="speed-value">0</div>
+          <div id="speedUnitLabel" class="speed-unit-label">km/h</div>
+          <div id="statusMsg" class="status-msg">PRESS START</div>
+        </div>
+      </div>
+
+      <!-- Step counter (walk mode) -->
+      <div id="walkSection" class="walk-section hidden">
+        <div class="step-ring-wrap">
+          <svg class="step-ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="step-ring-bg" cx="100" cy="100" r="82" fill="none" stroke-width="12"/>
+            <circle id="stepRingArc" class="step-ring-arc" cx="100" cy="100" r="82" fill="none" stroke-width="12"
+              stroke-dasharray="515" stroke-dashoffset="515"
+              transform="rotate(-90 100 100)"/>
+          </svg>
+          <div class="step-center">
+            <div id="stepCount" class="step-count">0</div>
+            <div class="step-label">STEPS</div>
+            <div id="walkStatus" class="status-msg">PRESS START</div>
+          </div>
+        </div>
+        <div class="walk-metrics">
+          <div class="wm-card">
+            <div class="wm-label">DISTANCE</div>
+            <div id="walkDist" class="wm-value">0.00</div>
+            <div id="walkDistUnit" class="wm-unit">km</div>
+          </div>
+          <div class="wm-card">
+            <div class="wm-label">TIME</div>
+            <div id="walkTime" class="wm-value">00:00</div>
+            <div class="wm-unit">mm:ss</div>
+          </div>
+          <div class="wm-card">
+            <div class="wm-label">AVG SPEED</div>
+            <div id="walkAvg" class="wm-value">0.0</div>
+            <div id="walkAvgUnit" class="wm-unit">km/h</div>
+          </div>
+          <div class="wm-card">
+            <div class="wm-label">CALORIES</div>
+            <div id="walkCal" class="wm-value">0</div>
+            <div class="wm-unit">kcal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speed mode stats -->
+      <div id="speedStats" class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">MAX</div>
+          <div id="maxSpeed" class="stat-value">0</div>
+          <div id="maxUnit" class="stat-unit">km/h</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">AVG</div>
+          <div id="avgSpeed" class="stat-value">0</div>
+          <div id="avgUnit" class="stat-unit">km/h</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">DISTANCE</div>
+          <div id="distValue" class="stat-value">0.0</div>
+          <div id="distUnit" class="stat-unit">km</div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-wrap">
+        <div class="chart-label">SPEED / 60s</div>
+        <canvas id="speedChart"></canvas>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button id="btnStart" class="btn btn-start">&#9654; START</button>
+        <button id="btnReset" class="btn btn-reset">&#8634; RESET</button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── COMMUNITY TAB ──────────────────────────── -->
+  <div id="tabCommunity" class="tab-view">
+    <header class="page-header">
+      <div class="community-header-row">
+        <h1 class="page-title">COMMUNITY</h1>
+        <div class="lb-user-chip" id="lbUserChip"></div>
+      </div>
+      <div class="period-tabs">
+        <button class="period-btn active" data-lbperiod="day">TODAY</button>
+        <button class="period-btn" data-lbperiod="month">MONTH</button>
+      </div>
+    </header>
+
+    <div class="community-content">
+
+      <!-- Global leaderboard -->
+      <div id="globalSection">
+        <div class="section-row">
+          <span class="section-title">&#127759; GLOBAL</span>
+          <span id="lbSyncStatus" class="sync-badge">MOCK DATA</span>
+        </div>
+        <div id="globalLb" class="lb-list"></div>
+      </div>
+
+      <!-- Groups -->
+      <div id="groupsSection">
+        <div class="section-row" style="margin-top:18px">
+          <span class="section-title">&#128101; YOUR GROUPS</span>
+        </div>
+        <div id="myGroupsList" class="my-groups-list"></div>
+        <div class="group-action-row">
+          <button id="btnJoinGroup"   class="btn btn-outline">&#43; JOIN</button>
+          <button id="btnCreateGroup" class="btn btn-outline">&#43; CREATE</button>
+        </div>
+      </div>
+
+      <!-- Group leaderboard (shown on group tap) -->
+      <div id="groupLbSection" class="hidden">
+        <div class="section-row" style="margin-top:4px">
+          <span id="groupLbTitle" class="section-title">GROUP</span>
+          <button id="btnBackGlobal" class="back-link">&#8592; BACK</button>
+        </div>
+        <div id="groupLb" class="lb-list"></div>
+        <button id="btnBackGlobal2" class="btn btn-reset" style="margin-top:14px;max-width:none;flex:none;width:100%">&#8592; BACK TO COMMUNITY</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── HISTORY TAB ────────────────────────────── -->
+  <div id="tabHistory" class="tab-view">
+    <header class="page-header">
+      <h1 class="page-title">HISTORY</h1>
+      <div class="period-tabs">
+        <button class="period-btn active" data-period="daily">DAILY</button>
+        <button class="period-btn" data-period="weekly">WEEKLY</button>
+        <button class="period-btn" data-period="monthly">MONTHLY</button>
+      </div>
+    </header>
+    <div class="history-content">
+      <div class="hist-chart-wrap">
+        <canvas id="histCanvas"></canvas>
+      </div>
+      <div id="histList" class="hist-list"></div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE TAB ──────────────────────────── -->
+  <div id="tabProfile" class="tab-view">
+    <div class="profile-content">
+
+      <!-- Profile card -->
+      <div class="profile-card">
+        <div class="avatar-wrap" id="avatarWrap">
+          <div id="avatarDisplay" class="avatar-display"></div>
+          <div class="avatar-edit-icon">&#128247;</div>
+          <input id="avatarInput" type="file" accept="image/*" style="display:none">
+        </div>
+        <div class="profile-info">
+          <div id="profileName" class="profile-name">—</div>
+          <div id="profileMeta" class="profile-meta"></div>
+        </div>
+        <button id="btnEditProfile" class="profile-edit-btn">&#9998; EDIT</button>
+      </div>
+
+      <!-- Today -->
+      <div class="pf-section-label">TODAY</div>
+      <div class="today-grid">
+        <div class="today-card">
+          <div class="today-icon">&#128694;</div>
+          <div id="todaySteps" class="today-value">0</div>
+          <div class="today-label">STEPS</div>
+          <div class="today-goal-bar"><div id="todayGoalFill" class="today-goal-fill"></div></div>
+        </div>
+        <div class="today-card">
+          <div class="today-icon">&#128207;</div>
+          <div id="todayDist" class="today-value">0.0</div>
+          <div id="todayDistUnit" class="today-label">km</div>
+        </div>
+        <div class="today-card">
+          <div class="today-icon">&#128293;</div>
+          <div id="todayCal" class="today-value">0</div>
+          <div class="today-label">kcal</div>
+        </div>
+        <div class="today-card">
+          <div class="today-icon">&#128336;</div>
+          <div id="todayTime" class="today-value">0</div>
+          <div class="today-label">min</div>
+        </div>
+      </div>
+
+      <!-- All-time stats -->
+      <div class="pf-section-label">ALL-TIME</div>
+      <div class="overall-grid">
+        <div class="overall-card accent">
+          <div class="oc-icon">&#128694;</div>
+          <div id="totalSteps" class="oc-value">0</div>
+          <div class="oc-label">STEPS</div>
+        </div>
+        <div class="overall-card">
+          <div class="oc-icon">&#128207;</div>
+          <div id="totalDist" class="oc-value">0.0</div>
+          <div id="totalDistUnit" class="oc-label">km</div>
+        </div>
+        <div class="overall-card">
+          <div class="oc-icon">&#9889;</div>
+          <div id="totalTopSpeed" class="oc-value">0</div>
+          <div id="totalTopUnit" class="oc-label">km/h TOP</div>
+        </div>
+        <div class="overall-card">
+          <div class="oc-icon">&#128293;</div>
+          <div id="totalCal" class="oc-value">0</div>
+          <div class="oc-label">kcal</div>
+        </div>
+        <div class="overall-card">
+          <div class="oc-icon">&#128197;</div>
+          <div id="totalSessions" class="oc-value">0</div>
+          <div class="oc-label">SESSIONS</div>
+        </div>
+        <div class="overall-card">
+          <div class="oc-icon">&#127942;</div>
+          <div id="bestDaySteps" class="oc-value">0</div>
+          <div class="oc-label">BEST DAY</div>
+        </div>
+      </div>
+
+      <div class="streak-card">
+        <div class="streak-label">ACTIVE STREAK</div>
+        <div id="streakDays" class="streak-value">0</div>
+        <div class="streak-sub">days in a row</div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="pf-section-label">ACHIEVEMENTS</div>
+      <div id="achievementsGrid" class="achievements-grid"></div>
+
+      <!-- Settings -->
+      <div class="pf-section-label">SETTINGS</div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <span class="setting-label">Units</span>
+          <div class="unit-toggle" style="border:none;padding:3px;background:var(--bg3)">
+            <button id="pfBtnKmh" class="unit-btn">km/h</button>
+            <span class="unit-sep">|</span>
+            <button id="pfBtnMph" class="unit-btn">mph</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Daily step goal</span>
+          <input id="goalInput" class="setting-input" type="number" min="1000" max="50000" step="500">
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Weight</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input id="weightInput" class="setting-input" type="number" min="30" max="250" step="1">
+            <span id="weightUnit" class="setting-unit">kg</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnClearData" class="btn btn-danger">&#128465; CLEAR ALL DATA</button>
+
+    </div>
+  </div>
+
+  <!-- ── EDIT PROFILE MODAL ─────────────────────── -->
+  <div id="editProfileModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">EDIT PROFILE</div>
+      <div class="edit-fields">
+        <div class="edit-field">
+          <label class="edit-label">Display name</label>
+          <input id="epName" class="text-input" type="text" maxlength="20" autocomplete="off">
+        </div>
+        <div class="edit-field">
+          <label class="edit-label">Age</label>
+          <input id="epAge" class="text-input" type="number" min="5" max="120" placeholder="—">
+        </div>
+        <div class="edit-field">
+          <label class="edit-label" id="epWeightLabel">Weight (kg)</label>
+          <input id="epWeight" class="text-input" type="number" min="30" max="250" placeholder="—">
+        </div>
+        <div class="edit-field">
+          <label class="edit-label" id="epHeightLabel">Height (cm)</label>
+          <input id="epHeight" class="text-input" type="number" min="100" max="250" placeholder="—">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="epCancelBtn" class="btn btn-reset">CANCEL</button>
+        <button id="epSaveBtn"   class="btn btn-start">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HELP BUTTON (fixed) ──────────────────────── -->
+  <button id="helpBtn" class="help-fab" aria-label="Help">?</button>
+
+  <!-- ── HELP OVERLAY ──────────────────────────────── -->
+  <div id="helpOverlay" class="help-overlay hidden">
+    <div class="help-sheet">
+
+      <div class="help-topbar">
+        <div class="help-title">&#128214; USER GUIDE</div>
+        <button id="helpClose" class="help-close">&#10005;</button>
+      </div>
+
+      <div class="help-body">
+
+        <!-- Getting Started -->
+        <div class="help-section">
+          <div class="help-section-title">&#128640; GETTING STARTED</div>
+          <div class="help-cards">
+            <div class="help-card">
+              <div class="hc-icon">&#128694;</div>
+              <div class="hc-text">
+                <div class="hc-title">Pick a display name</div>
+                <div class="hc-desc">On first launch you'll be asked for a display name. This is how you appear on the community leaderboard. You can change it anytime in Profile → Edit.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128205;</div>
+              <div class="hc-text">
+                <div class="hc-title">Allow GPS</div>
+                <div class="hc-desc">Tap START and accept the location permission prompt. GPS is only active while tracking — it stops the moment you tap STOP or close the app.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128247;</div>
+              <div class="hc-text">
+                <div class="hc-title">Install as app</div>
+                <div class="hc-desc">In your browser menu tap <strong>Add to Home Screen</strong>. The app installs like a native app — no App Store needed — and works offline after the first load.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track tab -->
+        <div class="help-section">
+          <div class="help-section-title">&#9889; TRACK TAB</div>
+
+          <div class="help-sub-title">Speed Mode</div>
+          <div class="help-cards">
+            <div class="help-card">
+              <div class="hc-icon">&#127919;</div>
+              <div class="hc-text">
+                <div class="hc-title">The gauge</div>
+                <div class="hc-desc">The arc fills from left to right as speed increases. The scale goes 0 → 200 km/h (or 0 → 125 mph). The number turns orange when you exceed 50 km/h.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128202;</div>
+              <div class="hc-text">
+                <div class="hc-title">Live chart</div>
+                <div class="hc-desc">Shows your speed over the last 60 seconds as a rolling line chart. Resets when you tap RESET.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128161;</div>
+              <div class="hc-text">
+                <div class="hc-title">Best results</div>
+                <div class="hc-desc">Mount your phone in a car holder or keep it flat and still. GPS speed is most accurate above walking pace and in open-sky conditions.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="help-sub-title">Walk Mode</div>
+          <div class="help-cards">
+            <div class="help-card">
+              <div class="hc-icon">&#128694;</div>
+              <div class="hc-text">
+                <div class="hc-title">Step ring</div>
+                <div class="hc-desc">The glowing ring fills toward your daily step goal (default 10,000). Change your goal in Profile → Settings.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128242;</div>
+              <div class="hc-text">
+                <div class="hc-title">How steps are counted</div>
+                <div class="hc-desc">Steps use your phone's accelerometer — keep the phone in your pocket or held naturally in your hand. Mounted or stationary phones won't count steps accurately.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128293;</div>
+              <div class="hc-text">
+                <div class="hc-title">Calories</div>
+                <div class="hc-desc">Estimated based on your step count and body weight. Set your weight in Profile → Settings for more accurate results.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128337;</div>
+              <div class="hc-text">
+                <div class="hc-title">Screen stays on</div>
+                <div class="hc-desc">Walk mode requests a wake lock so your screen doesn't turn off mid-session. Your battery settings may override this.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="help-sub-title">Controls</div>
+          <div class="help-table">
+            <div class="ht-row"><span class="ht-label">▶ START</span><span class="ht-val">Begin GPS tracking and step counting.</span></div>
+            <div class="ht-row"><span class="ht-label">⏹ STOP</span><span class="ht-val">End the session. Data is saved automatically.</span></div>
+            <div class="ht-row"><span class="ht-label">↺ RESET</span><span class="ht-val">Stop and clear the current session (unsaved).</span></div>
+            <div class="ht-row"><span class="ht-label">km/h | mph</span><span class="ht-val">Toggle speed units. Preference is remembered.</span></div>
+          </div>
+        </div>
+
+        <!-- Community tab -->
+        <div class="help-section">
+          <div class="help-section-title">&#127759; COMMUNITY TAB</div>
+          <div class="help-cards">
+            <div class="help-card">
+              <div class="hc-icon">&#127942;</div>
+              <div class="hc-text">
+                <div class="hc-title">Global leaderboard</div>
+                <div class="hc-desc">Ranks all users by step count for Today or the current Month. Your row is highlighted. Switch the period with the TODAY / MONTH buttons at the top.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#43;</div>
+              <div class="hc-text">
+                <div class="hc-title">Create a group</div>
+                <div class="hc-desc">Tap <strong>+ CREATE</strong>, give your group a name, then share the generated 6-character code with friends. Anyone who enters the code joins your private leaderboard.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128101;</div>
+              <div class="hc-text">
+                <div class="hc-title">Join a group</div>
+                <div class="hc-desc">Tap <strong>+ JOIN</strong> and enter the code shared by the group creator. Your daily walk data will appear in that group's leaderboard.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#8592;</div>
+              <div class="hc-text">
+                <div class="hc-title">Going back</div>
+                <div class="hc-desc">Inside a group leaderboard tap <strong>← BACK</strong> in the top-right, or the <strong>← BACK TO COMMUNITY</strong> button at the bottom of the list.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- History tab -->
+        <div class="help-section">
+          <div class="help-section-title">&#128202; HISTORY TAB</div>
+          <div class="help-cards">
+            <div class="help-card">
+              <div class="hc-icon">&#128197;</div>
+              <div class="hc-text">
+                <div class="hc-title">Period views</div>
+                <div class="hc-desc"><strong>Daily</strong> — one card per calendar day.<br><strong>Weekly</strong> — sessions grouped by Monday–Sunday.<br><strong>Monthly</strong> — grouped by month.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128200;</div>
+              <div class="hc-text">
+                <div class="hc-title">Bar chart</div>
+                <div class="hc-desc">Shows steps (walk sessions) or distance ×100 (speed sessions) for the last 10 periods. Bars are taller on more active days.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128203;</div>
+              <div class="hc-text">
+                <div class="hc-title">Session cards</div>
+                <div class="hc-desc">Each card shows total steps or distance, top speed, and number of sessions for that period. WALK / SPEED badge indicates the dominant mode.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile tab -->
+        <div class="help-section">
+          <div class="help-section-title">&#128100; PROFILE TAB</div>
+          <div class="help-cards">
+            <div class="help-card">
+              <div class="hc-icon">&#128247;</div>
+              <div class="hc-text">
+                <div class="hc-title">Avatar</div>
+                <div class="hc-desc">Tap the avatar circle to upload a photo from your device. The image is stored locally on your phone — it is never uploaded anywhere.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#9998;</div>
+              <div class="hc-text">
+                <div class="hc-title">Edit profile</div>
+                <div class="hc-desc">Tap <strong>✎ EDIT</strong> to update your display name, age, weight, and height. Weight is used to calculate calories more accurately.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#127919;</div>
+              <div class="hc-text">
+                <div class="hc-title">Daily goal bar</div>
+                <div class="hc-desc">The thin bar under Today's steps fills toward your daily goal. Change the goal in Settings below the achievements section.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="help-sub-title">Achievements</div>
+          <div class="help-table">
+            <div class="ht-row"><span class="ht-icon">🚶</span><span class="ht-label">First Steps</span><span class="ht-val">Complete your first walk session</span></div>
+            <div class="ht-row"><span class="ht-icon">🔥</span><span class="ht-label">On Fire</span><span class="ht-val">3-day active streak</span></div>
+            <div class="ht-row"><span class="ht-icon">⚡</span><span class="ht-label">Blazing</span><span class="ht-val">7-day active streak</span></div>
+            <div class="ht-row"><span class="ht-icon">👣</span><span class="ht-label">10K Club</span><span class="ht-val">10,000 steps in one day</span></div>
+            <div class="ht-row"><span class="ht-icon">🏃</span><span class="ht-label">Runner</span><span class="ht-val">50 km total distance walked</span></div>
+            <div class="ht-row"><span class="ht-icon">🌍</span><span class="ht-label">Century Walker</span><span class="ht-val">100 km total distance</span></div>
+            <div class="ht-row"><span class="ht-icon">💨</span><span class="ht-label">Speed Demon</span><span class="ht-val">Reach 100 km/h in speed mode</span></div>
+            <div class="ht-row"><span class="ht-icon">🏆</span><span class="ht-label">Step Master</span><span class="ht-val">100,000 total steps</span></div>
+            <div class="ht-row"><span class="ht-icon">📅</span><span class="ht-label">Dedicated</span><span class="ht-val">Complete 20 sessions</span></div>
+            <div class="ht-row"><span class="ht-icon">☀️</span><span class="ht-label">Iron Will</span><span class="ht-val">30-day active streak</span></div>
+          </div>
+
+          <div class="help-sub-title">Settings</div>
+          <div class="help-table">
+            <div class="ht-row"><span class="ht-label">Units</span><span class="ht-val">Switch between km/h and mph. Mirrors the toggle on the Track tab.</span></div>
+            <div class="ht-row"><span class="ht-label">Daily step goal</span><span class="ht-val">Target steps per day. Affects the ring fill and today's progress bar. Default is 10,000.</span></div>
+            <div class="ht-row"><span class="ht-label">Weight</span><span class="ht-val">Your body weight. Used to personalise calorie estimates. Displayed in kg or lbs depending on your unit setting.</span></div>
+            <div class="ht-row"><span class="ht-label">Clear all data</span><span class="ht-val">Permanently deletes all sessions, sync data, and group memberships from this device.</span></div>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="help-section">
+          <div class="help-section-title">&#128161; TIPS</div>
+          <div class="help-cards">
+            <div class="help-card">
+              <div class="hc-icon">&#128268;</div>
+              <div class="hc-text">
+                <div class="hc-title">GPS accuracy</div>
+                <div class="hc-desc">A <strong>±Xm</strong> warning appears when accuracy drops below 30 m. Move outdoors or wait a few seconds for the signal to lock before starting.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128274;</div>
+              <div class="hc-text">
+                <div class="hc-title">iOS step permission</div>
+                <div class="hc-desc">On iPhone, motion access is requested the first time you tap START in Walk mode. If you deny it, steps won't count. Go to Settings → Safari → Motion &amp; Fitness to re-enable.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128170;</div>
+              <div class="hc-text">
+                <div class="hc-title">Build your streak</div>
+                <div class="hc-desc">Any session — even a 1-minute walk — counts as an active day. Your streak resets if you miss a full calendar day.</div>
+              </div>
+            </div>
+            <div class="help-card">
+              <div class="hc-icon">&#128266;</div>
+              <div class="hc-text">
+                <div class="hc-title">Works offline</div>
+                <div class="hc-desc">After your first visit the app is cached. GPS, step counting, history, and profile all work without internet. Only the community leaderboard requires a connection (when a real backend is connected).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy -->
+        <div class="help-section">
+          <div class="help-section-title">&#128274; PRIVACY</div>
+          <div class="help-privacy">
+            All your data — sessions, steps, profile photo, personal info — is stored <strong>only on this device</strong> in your browser's localStorage. Nothing is uploaded to any server. The community leaderboard currently runs in demo mode with simulated data. Your display name is the only identifier used, and you chose it yourself.
+          </div>
+        </div>
+
+        <div class="help-version">SpeedCheck · v1.0 · Built with &#9889;</div>
+
+      </div><!-- /help-body -->
+    </div><!-- /help-sheet -->
+  </div><!-- /help-overlay -->
+
+  <!-- ── BOTTOM NAV ─────────────────────────────── -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tabTrack">
+      <span class="nav-icon">&#9889;</span>
+      <span class="nav-label">TRACK</span>
+    </button>
+    <button class="nav-btn" data-tab="tabCommunity">
+      <span class="nav-icon">&#127759;</span>
+      <span class="nav-label">COMMUNITY</span>
+    </button>
+    <button class="nav-btn" data-tab="tabHistory">
+      <span class="nav-icon">&#128202;</span>
+      <span class="nav-label">HISTORY</span>
+    </button>
+    <button class="nav-btn" data-tab="tabProfile">
+      <span class="nav-icon">&#128100;</span>
+      <span class="nav-label">PROFILE</span>
+    </button>
+  </nav>
+
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
