@@ -3,11 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- ── Primary SEO ──────────────────────────────────────── -->
+  <title>PacePulse — GPS Speed Tracker &amp; Walking Pedometer</title>
+  <meta name="description" content="PacePulse is a free GPS speed tracker and walking pedometer. Track your speed, count steps, measure distance and calories, compete on community leaderboards, and unlock achievements — all from your browser, no app install required.">
+  <meta name="keywords" content="GPS speed tracker, pedometer, step counter, walking tracker, speedometer, distance tracker, calorie counter, fitness tracker, PWA, web app, pace tracker">
+  <meta name="author" content="Tasmir Ahmed">
+  <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0d0d0d">
+
+  <!-- ── Open Graph (Facebook, LinkedIn, WhatsApp) ─────────── -->
+  <meta property="og:type"        content="website">
+  <meta property="og:title"       content="PacePulse — GPS Speed Tracker &amp; Walking Pedometer">
+  <meta property="og:description" content="Track speed, count steps, measure distance and calories. Compete on community leaderboards. Free, no sign-up, works offline.">
+  <meta property="og:image"       content="favicon.svg">
+  <meta property="og:image:alt"   content="PacePulse lightning bolt logo">
+  <meta property="og:locale"      content="en_US">
+
+  <!-- ── Twitter Card ──────────────────────────────────────── -->
+  <meta name="twitter:card"        content="summary">
+  <meta name="twitter:title"       content="PacePulse — GPS Speed Tracker &amp; Walking Pedometer">
+  <meta name="twitter:description" content="Track speed, count steps, measure distance and calories. Compete on community leaderboards. Free, no sign-up, works offline.">
+  <meta name="twitter:image"       content="favicon.svg">
+  <meta name="twitter:creator"     content="@TasmirAhmed">
+
+  <!-- ── PWA / Apple ───────────────────────────────────────── -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="SpeedCheck">
-  <title>Speed Check</title>
+  <meta name="apple-mobile-web-app-title" content="PacePulse">
+
+  <!-- ── Structured data (JSON-LD) ─────────────────────────── -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "PacePulse",
+    "description": "GPS speed tracker and walking pedometer with community leaderboards, step counting, calorie tracking, and achievements.",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires a modern browser with Geolocation API support.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Tasmir Ahmed"
+    },
+    "featureList": [
+      "GPS speed tracking",
+      "Accelerometer step counting",
+      "Distance and calorie measurement",
+      "Community leaderboard with group support",
+      "Daily, weekly and monthly history",
+      "Achievement badges",
+      "Offline-capable PWA"
+    ]
+  }
+  </script>
+
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
